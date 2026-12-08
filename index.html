@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="night">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ПММ Ан-72 / Ан-26 — Калькулятор та Відомість</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0f18;
+      --bg-elev: #121a27;
+      --bg-card: #162030;
+      --bg-input: #0d1420;
+      --border: #25344b;
+      --border-strong: #354b6b;
+      --text: #e8eef7;
+      --text-muted: #8ea1bd;
+      --text-dim: #637794;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="day"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.12);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.12);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ac-switch {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .ac-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ac-btn.active {
+      background: var(--accent);
+      color: #04101a;
+    }
+
+    html[data-theme="day"] .ac-btn.active {
+      color: #ffffff;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px 12px 86px 12px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .pill.amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .pill.green {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .pill.red {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    /* Segmented controls */
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    /* Form Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input, .input-wrap select, input.std-input, select.std-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px;
+      font-size: 16px;
+      font-family: var(--mono);
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input.text-input {
+      font-family: var(--font);
+      font-size: 15px;
+    }
+
+    .input-wrap input:focus, .input-wrap select:focus, input.std-input:focus {
+      border-color: var(--accent);
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .input-wrap.has-unit input {
+      padding-right: 36px;
+    }
+
+    /* Time row */
+    .time-block {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .time-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .time-label {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .time-label strong {
+      font-size: 14px;
+    }
+
+    .time-label span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Quick chips */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Results KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .kpi {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi.highlight {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .kpi.good {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .kpi.warn {
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .kpi.amber {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .breakdown-line {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Collapsible */
+    .collapse-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .collapse-body {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .collapse-body.open {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #04101a;
+    }
+
+    html[data-theme="day"] .btn-primary {
+      color: #ffffff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #04150a;
+    }
+
+    html[data-theme="day"] .btn-green {
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+      min-width: auto;
+      flex: initial;
+    }
+
+    /* Log Cards */
+    .log-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+
+    .log-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .log-meta {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .log-cell {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-cell span:first-child {
+      color: var(--text-dim);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .log-cell span:last-child {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+
+    th, td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      position: sticky;
+      top: 0;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.04);
+    }
+
+    tbody tr.hl-row {
+      background: var(--accent-bg);
+    }
+
+    tfoot td {
+      font-weight: 800;
+      background: var(--bg-input);
+      border-top: 2px solid var(--border-strong);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-elev);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 14px 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .balance-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .balance-banner.ok {
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    .balance-banner.err {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+
+    @media (max-width: 390px) {
+      .kpi-val { font-size: 18px; }
+      .ac-btn { padding: 6px 8px; font-size: 12px; }
+      .brand-title { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge" id="hdrBadge">72</div>
+      <div class="brand-text">
+        <div class="brand-title" id="hdrTitle">ПММ Ан-72</div>
+        <div class="brand-sub" id="hdrNorms">1800 / 700 / 160 кг/год · УТП +37%</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="ac-switch" role="group" aria-label="Тип літака">
+        <button type="button" class="ac-btn active" id="btnAc72">Ан-72</button>
+        <button type="button" class="ac-btn" id="btnAc26">Ан-26</button>
+      </div>
+      <button type="button" class="icon-btn" id="btnTheme" title="Ніч / День" aria-label="Перемкнути тему">☀</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: CALCULATOR -->
+    <section id="tab-calc" class="tab-view active">
+      <!-- Block 1: Flight Type & Tail -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1. Вид польоту та борт</span>
+          <span class="pill" id="calcModeBadge">УТП (+37%)</span>
+        </div>
+
+        <div class="seg-row" role="group" aria-label="Вид польоту">
+          <button type="button" class="seg-btn active" data-flight="utp" id="btnTypeUtp">УТП (+37%)</button>
+          <button type="button" class="seg-btn" data-flight="ferry">Переліт</button>
+          <button type="button" class="seg-btn" data-flight="runup">Газовка</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="inTail">Борт №</label>
+            <input type="text" id="inTail" class="std-input text-input" value="03" maxlength="10">
+          </div>
+          <div class="field">
+            <label for="inDate">Дата</label>
+            <input type="date" id="inDate" class="std-input text-input">
+          </div>
+          <div class="field">
+            <label for="inShift">Час доби</label>
+            <select id="inShift" class="std-input text-input">
+              <option value="ніч">Ніч</option>
+              <option value="день">День</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 2: Initial Fuel & Engine Times -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2. Було на борту та час роботи</span>
+          <span class="pill amber" id="netStartPill">Чистий: 8284 кг</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="field">
+            <label for="inStartFuel">Було на борту</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inStartFuel" inputmode="decimal" value="8292" step="1">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inDrain">Відстій (злито)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inDrain" inputmode="decimal" value="8" step="1">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-block">
+          <div class="time-label">
+            <strong id="lblApu">ТА-8В (ДСУ)</strong>
+            <span id="lblApuRate">160 кг/год</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input type="number" id="inApuH" inputmode="numeric" value="0" min="0" step="1">
+            <span class="unit-tag">год</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input type="number" id="inApuM" inputmode="numeric" value="10" min="0" max="59" step="1">
+            <span class="unit-tag">хв</span>
+          </div>
+        </div>
+
+        <div class="time-block">
+          <div class="time-label">
+            <strong id="lblGroundName">Земля</strong>
+            <span id="lblGroundRate">700 кг/год</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input type="number" id="inGndH" inputmode="numeric" value="0" min="0" step="1">
+            <span class="unit-tag">год</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input type="number" id="inGndM" inputmode="numeric" value="25" min="0" max="59" step="1">
+            <span class="unit-tag">хв</span>
+          </div>
+        </div>
+
+        <div class="time-block" id="airTimeRow">
+          <div class="time-label">
+            <strong>Повітря</strong>
+            <span id="lblAirRate">1800 кг/год (+37%)</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input type="number" id="inAirH" inputmode="numeric" value="0" min="0" step="1">
+            <span class="unit-tag">год</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input type="number" id="inAirM" inputmode="numeric" value="24" min="0" max="59" step="1">
+            <span class="unit-tag">хв</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 3: NORM RESULT RIGHT AWAY -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">3. Розрахунок по нормі</span>
+          <span class="pill" id="normBadge">Ан-72 · УТП (+37%)</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <span class="kpi-label">Має бути залишок (N)</span>
+            <span class="kpi-val" id="outNormRemBig">6980 кг</span>
+            <span class="kpi-sub" id="outNormRoundHint">Округл. до 100: 7000 кг</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Витрата по нормі (N)</span>
+            <span class="kpi-val" id="outNormBurn">1304 кг</span>
+            <span class="kpi-sub" id="outNormFormula">Було − Норма</span>
+          </div>
+        </div>
+
+        <div class="breakdown-line" id="normBreakdown">
+          <span>ТА-8В: 27 кг</span>
+          <span>Земля: 292 кг</span>
+          <span>Повітря: 986 кг</span>
+        </div>
+      </div>
+
+      <!-- Block 4: ACTUAL FUEL & REFUELING -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">4. Фактичний залишок та заправка</span>
+          <span class="pill green" id="econBadge">Економія +20 кг</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 6px;">
+          <div class="field">
+            <label for="inFactBurn">Фактично витрачено</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inFactBurn" inputmode="decimal" value="1284" step="1">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inFactRem">Фактичний залишок</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inFactRem" inputmode="decimal" value="7000" step="10">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
+        </div>
+        <div class="chip-row" style="margin-bottom: 10px;">
+          <button type="button" class="chip-btn active" id="btnFactAutoRound">Авто ≈ до 100 (7000)</button>
+          <button type="button" class="chip-btn" id="btnFactExactNorm">Точно по нормі (6980)</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="field">
+            <label for="inRefuelKg">Заправлено (кількість)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inRefuelKg" inputmode="decimal" value="1500" step="1">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inTargetFuel">На борту після заправки</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inTargetFuel" inputmode="decimal" value="8500" step="50">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="field">
+            <label for="inDensity">Густина пального</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inDensity" inputmode="decimal" value="0.802" step="0.001" min="0.5" max="1.2">
+              <span class="unit-tag">кг/л</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inRefuelSource">Від кого заправка (№ ТЗ)</label>
+            <input type="text" id="inRefuelSource" class="std-input text-input" value="M/A019196" placeholder="№ ТЗ / склад">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <span class="kpi-label">Потрібно заправити</span>
+            <span class="kpi-val" id="outRefuelKg">1500 кг</span>
+            <span class="kpi-sub" id="outRefuelL">1870 л (ρ 0.802)</span>
+          </div>
+          <div class="kpi" id="kpiEconBox">
+            <span class="kpi-label" id="outEconLabel">Економія</span>
+            <span class="kpi-val" id="outEconVal">+20 кг</span>
+            <span class="kpi-sub" id="outFactBurnSub">Факт. витрата: 1284 кг</span>
+          </div>
+          <div class="kpi amber">
+            <span class="kpi-label">G взл / Хт взл</span>
+            <span class="kpi-val" id="outTakeoff">25.51 т</span>
+            <span class="kpi-sub" id="outTakeoffCg">Хт = 23.7 % САХ</span>
+          </div>
+          <div class="kpi amber">
+            <span class="kpi-label">G пос / Хт пос</span>
+            <span class="kpi-val" id="outLanding">24.43 т</span>
+            <span class="kpi-sub" id="outLandingCg">Хт = 23.4 % САХ</span>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 12px;">
+          <button type="button" class="btn btn-primary" id="btnAddToLog">+ У відомість</button>
+          <button type="button" class="btn" id="btnNextFlight">Наст. виліт →</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Extra Corrections & Weight/CG -->
+      <div class="card">
+        <button type="button" class="collapse-toggle" id="btnToggleCg" aria-expanded="false">
+          <span>Додатково: кола/посадки, маса та Хт</span>
+          <span id="cgChevron">▼</span>
+        </button>
+        <div class="collapse-body" id="cgBody">
+          <div class="card-title" style="margin-bottom: 6px;">Поправка на кола / посадки (для авто-округлення)</div>
+          <div class="grid-3" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="inCircles">Кола (крг)</label>
+              <input type="number" id="inCircles" class="std-input" inputmode="numeric" value="0" min="0">
+            </div>
+            <div class="field">
+              <label for="inLandings">Посадки</label>
+              <input type="number" id="inLandings" class="std-input" inputmode="numeric" value="0" min="0">
+            </div>
+            <div class="field">
+              <label for="inCorrPer">Попр./коло (кг)</label>
+              <input type="number" id="inCorrPer" class="std-input" inputmode="decimal" value="0">
+            </div>
+          </div>
+
+          <div class="card-title" style="margin-bottom: 6px;">Параметри маси та центрування (G / Хт)</div>
+          <div class="grid-3" style="margin-bottom: 8px;">
+            <div class="field">
+              <label for="inEmptyW">G пуст. (кг)</label>
+              <input type="number" id="inEmptyW" class="std-input" inputmode="decimal" value="16830">
+            </div>
+            <div class="field">
+              <label for="inCrewW">Екіп./спор. (кг)</label>
+              <input type="number" id="inCrewW" class="std-input" inputmode="decimal" value="500">
+            </div>
+            <div class="field">
+              <label for="inCargoW">Вантаж (кг)</label>
+              <input type="number" id="inCargoW" class="std-input" inputmode="decimal" value="0">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="inBaseCg">Хт баз. (%)</label>
+              <input type="number" id="inBaseCg" class="std-input" inputmode="decimal" value="23.0" step="0.1">
+            </div>
+            <div class="field">
+              <label for="inBaseMass">G баз. (т)</label>
+              <input type="number" id="inBaseMass" class="std-input" inputmode="decimal" value="22.73" step="0.01">
+            </div>
+            <div class="field">
+              <label for="inTaxiCorr">Руління (±кг)</label>
+              <input type="number" id="inTaxiCorr" class="std-input" inputmode="decimal" value="0" step="10">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOGBOOK / CHYSTOVYK -->
+    <section id="tab-log" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="logSheetTitle">Відомість ПММ — Ан-72</span>
+          <div class="ac-switch">
+            <button type="button" class="ac-btn active" id="btnViewCards">Картки</button>
+            <button type="button" class="ac-btn" id="btnViewTable">Чистовик</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="field">
+            <label for="logInitFuel">Поч. залишок періоду (кг)</label>
+            <input type="number" id="logInitFuel" class="std-input" inputmode="decimal" value="8600">
+          </div>
+          <div class="field">
+            <label for="logTail">Борт № у шапці</label>
+            <input type="text" id="logTail" class="std-input text-input" value="03">
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 8px;">
+          <div class="kpi">
+            <span class="kpi-label">По нормі / Факт</span>
+            <span class="kpi-val" id="sumBurn">0 / 0</span>
+            <span class="kpi-sub" id="sumEcon">Економія: 0 кг</span>
+          </div>
+          <div class="kpi highlight">
+            <span class="kpi-label">Кінцевий залишок</span>
+            <span class="kpi-val" id="sumEndFuel">8600 кг</span>
+            <span class="kpi-sub" id="sumRefuelDrain">Запр: 0 · Злито: 0</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Напрацювання (год.хв)</span>
+            <span class="kpi-val" id="sumAirTime">0.00</span>
+            <span class="kpi-sub" id="sumGndApu">Земля: 0.00 · ДСУ: 0.00</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Наліт УТП (Н&lt;4 км)</span>
+            <span class="kpi-val" id="sumUtpTime">0.00</span>
+            <span class="kpi-sub" id="sumCount">Записів: 0</span>
+          </div>
+        </div>
+
+        <div class="balance-banner ok" id="balanceBanner">
+          <span>Контроль балансу відомості</span>
+          <span id="balanceVal">OK (0 кг)</span>
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button type="button" class="btn btn-sm btn-green" id="btnAddRefuelOnly">+ Заправка</button>
+          <button type="button" class="btn btn-sm" id="btnCopyReport">Копіювати</button>
+          <button type="button" class="btn btn-sm" id="btnExportCsv">CSV</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnClearLog">Очистити</button>
+        </div>
+      </div>
+
+      <!-- Cards container -->
+      <div id="logCardsWrap"></div>
+
+      <!-- Chystovyk table container -->
+      <div id="logTableWrap" class="card" style="display:none; padding: 10px;">
+        <div class="table-scroll">
+          <table id="chystovykTable">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>Борт</th>
+                <th>Поч. зал.</th>
+                <th>Земля</th>
+                <th>Повітря</th>
+                <th id="thApuCol">ТА-8В</th>
+                <th>Наліт Н&lt;4</th>
+                <th>Норма</th>
+                <th>Факт</th>
+                <th>Перев.</th>
+                <th>Екон.</th>
+                <th>Злито</th>
+                <th>Здано</th>
+                <th>Від кого</th>
+                <th>Запр. кг</th>
+                <th>Кінц. зал.</th>
+              </tr>
+            </thead>
+            <tbody id="chystovykBody"></tbody>
+            <tfoot id="chystovykFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REFERENCE TABLE -->
+    <section id="tab-ref" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="refTitle">Таблиця витрати Ан-72</span>
+          <div class="ac-switch">
+            <button type="button" class="ac-btn active" id="btnRefNorm">Норма</button>
+            <button type="button" class="ac-btn" id="btnRefUtp">УТП (+37%)</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="inRefSearch">Швидкий пошук хвилин (1–60)</label>
+          <input type="number" id="inRefSearch" class="std-input" inputmode="numeric" placeholder="Введіть хвилини, напр. 38" min="1" max="60">
+        </div>
+
+        <div class="card-title" style="margin-bottom: 6px;">По годинах (1–10 год)</div>
+        <div class="table-scroll" style="margin-bottom: 14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Час</th>
+                <th id="refAirH">Повітря, кг</th>
+                <th id="refGndH">Земля, кг</th>
+                <th id="refApuH">ТА-8В, кг</th>
+              </tr>
+            </thead>
+            <tbody id="refHoursBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card-title" style="margin-bottom: 6px;">По хвилинах (1–60 хв)</div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Час</th>
+                <th id="refAirM">Повітря, кг</th>
+                <th id="refGndM">Земля, кг</th>
+                <th id="refApuM">ТА-8В, кг</th>
+              </tr>
+            </thead>
+            <tbody id="refMinsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Навігація">
+    <button type="button" class="nav-btn active" data-tab="calc">
+      <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+      <span>Калькулятор</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="log">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+      <span>Відомість</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="ref">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      <span>Таблиця</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Add Refuel Only -->
+  <div class="modal-backdrop" id="modalRefuel">
+    <div class="modal">
+      <h3>Додати окрему заправку</h3>
+      <p>Запис додасться у відомість без напрацювання двигунів та збільшить залишок у баках.</p>
+      <div class="field" style="margin-bottom: 10px;">
+        <label for="mRefDate">Дата</label>
+        <input type="date" id="mRefDate" class="std-input text-input">
+      </div>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div class="field">
+          <label for="mRefKg">Кількість (кг)</label>
+          <input type="number" id="mRefKg" class="std-input" inputmode="decimal" value="2000" min="0">
+        </div>
+        <div class="field">
+          <label for="mRefSrc">Від кого (ТЗ)</label>
+          <input type="text" id="mRefSrc" class="std-input text-input" value="M/A019196">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnCancelRefuel">Скасувати</button>
+        <button type="button" class="btn btn-green" id="btnSaveRefuel">Додати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Clear -->
+  <div class="modal-backdrop" id="modalClear">
+    <div class="modal">
+      <h3>Очистити відомість?</h3>
+      <p>Усі записи для обраного літака будуть видалені з пам'яті пристрою. Цю дію неможливо скасувати.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnCancelClear">Скасувати</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmClear">Очистити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const AIRCRAFT = {
+        an72: {
+          code: 'an72',
+          short: '72',
+          name: 'Ан-72',
+          airRate: 1800,
+          gndRate: 700,
+          apuRate: 160,
+          apuSharedWithGround: false, // ТА-8В рахується окремо
+          apuName: 'ТА-8В',
+          utpPct: 0.37,
+          utpLabel: '+37%',
+          defaultTail: '03',
+          defaultEmpty: 16830
+        },
+        an26: {
+          code: 'an26',
+          short: '26',
+          name: 'Ан-26',
+          airRate: 1190,
+          gndRate: 500,
+          apuRate: 0,
+          apuSharedWithGround: true, // 500 кг/год на 1–3 двигуни (2 АІ-24 + РУ19), береться max(Земля, РУ19)
+          apuName: 'РУ19-А-300',
+          utpPct: 0.30,
+          utpLabel: '+30%',
+          defaultTail: '07',
+          defaultEmpty: 16830
+        }
+      };
+
+      const STORAGE_KEY = 'pmm_an72_an26_v1';
+
+      let state = {
+        ac: 'an72',
+        theme: 'night',
+        flightType: 'utp', // utp | ferry | runup
+        factMode: 'round', // round | norm | manual
+        refMode: 'norm',   // norm | utp
+        logView: 'cards',  // cards | table
+        weights: {
+          an72: { emptyW: 16830, crewW: 500, cargoW: 0, baseCg: 23.0, baseMass: 22.73, taxiCorr: 0 },
+          an26: { emptyW: 15790, crewW: 570, cargoW: 0, baseCg: 23.0, baseMass: 22.73, taxiCorr: 0 }
+        },
+        logs: {
+          an72: {
+            initFuel: 8600,
+            tail: '03',
+            rows: []
+          },
+          an26: {
+            initFuel: 4800,
+            tail: '07',
+            rows: []
+          }
+        }
+      };
+
+      let lastCalc = null;
+      let toastTimer = null;
+
+      // Округлення: <= .5 в меншу, > .5 в більшу (round half down)
+      function roundHalfDown(val) {
+        if (!Number.isFinite(val)) return 0;
+        const floor = Math.floor(val);
+        const frac = val - floor;
+        return frac > 0.5 + 1e-9 ? floor + 1 : floor;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.logs) {
+              state.ac = parsed.ac === 'an26' ? 'an26' : 'an72';
+              state.theme = parsed.theme === 'day' ? 'day' : 'night';
+              if (parsed.logs.an72) state.logs.an72 = parsed.logs.an72;
+              if (parsed.logs.an26) state.logs.an26 = parsed.logs.an26;
+              if (parsed.weights) {
+                if (parsed.weights.an72) state.weights.an72 = { ...state.weights.an72, ...parsed.weights.an72 };
+                if (parsed.weights.an26) state.weights.an26 = { ...state.weights.an26, ...parsed.weights.an26 };
+              }
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            ac: state.ac,
+            theme: state.theme,
+            weights: state.weights,
+            logs: state.logs
+          }));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      const $ = (id) => document.getElementById(id);
+
+      function num(id, fallback = 0) {
+        const el = $(id);
+        if (!el) return fallback;
+        const v = parseFloat(String(el.value).replace(',', '.'));
+        return Number.isFinite(v) ? v : fallback;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function fmtDateUA(iso) {
+        if (!iso) return '—';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}.${parts[1]}.${parts[0].slice(2)}`;
+      }
+
+      function fmtHM(totalMins) {
+        const m = Math.max(0, Math.round(totalMins || 0));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return `${h}.${String(rem).padStart(2, '0')}`;
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+      }
+
+      function getAc() {
+        return AIRCRAFT[state.ac];
+      }
+
+      function getLogData() {
+        return state.logs[state.ac];
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        $('btnTheme').textContent = state.theme === 'night' ? '☀' : '☾';
+      }
+
+      function applyAircraftUI() {
+        const ac = getAc();
+        $('btnAc72').classList.toggle('active', state.ac === 'an72');
+        $('btnAc26').classList.toggle('active', state.ac === 'an26');
+
+        $('hdrBadge').textContent = ac.short;
+        $('hdrTitle').textContent = `ПММ ${ac.name}`;
+        $('hdrNorms').textContent = ac.apuSharedWithGround
+          ? `${ac.airRate} / ${ac.gndRate} кг/год (max Земля/РУ19) · УТП ${ac.utpLabel}`
+          : `${ac.airRate} / ${ac.gndRate} / ${ac.apuRate} кг/год · УТП ${ac.utpLabel}`;
+
+        $('btnTypeUtp').textContent = `УТП (${ac.utpLabel})`;
+
+        if (ac.apuSharedWithGround) {
+          $('lblApu').textContent = 'РУ19-А-300';
+          $('lblApuRate').textContent = 'у нормі 500 кг/год (береться max)';
+          $('lblGroundName').textContent = 'Земля (АІ-24)';
+          $('lblGroundRate').textContent = '500 кг/год (1–3 двиг.)';
+        } else {
+          $('lblApu').textContent = `${ac.apuName} (ДСУ)`;
+          $('lblApuRate').textContent = `${ac.apuRate} кг/год`;
+          $('lblGroundName').textContent = 'Земля';
+          $('lblGroundRate').textContent = `${ac.gndRate} кг/год`;
+        }
+
+        $('logSheetTitle').textContent = `Відомість ПММ — ${ac.name}`;
+        $('thApuCol').textContent = ac.apuName;
+        $('refTitle').textContent = `Таблиця витрати ${ac.name}`;
+        $('btnRefUtp').textContent = `УТП (${ac.utpLabel})`;
+
+        // Reference table columns
+        $('refGndH').textContent = ac.apuSharedWithGround ? 'Земля / РУ19, кг' : 'Земля, кг';
+        $('refGndM').textContent = ac.apuSharedWithGround ? 'Земля / РУ19, кг' : 'Земля, кг';
+        $('refApuH').style.display = ac.apuSharedWithGround ? 'none' : '';
+        $('refApuM').style.display = ac.apuSharedWithGround ? 'none' : '';
+        $('refApuH').textContent = `${ac.apuName}, кг`;
+        $('refApuM').textContent = `${ac.apuName}, кг`;
+
+        const logData = getLogData();
+        $('logInitFuel').value = logData.initFuel;
+        $('logTail').value = logData.tail || ac.defaultTail;
+        $('inTail').value = logData.tail || ac.defaultTail;
+
+        const w = state.weights[state.ac];
+        $('inEmptyW').value = w.emptyW;
+        $('inCrewW').value = w.crewW;
+        $('inCargoW').value = w.cargoW;
+        $('inBaseCg').value = w.baseCg;
+        $('inBaseMass').value = w.baseMass;
+        $('inTaxiCorr').value = w.taxiCorr;
+
+        updateFlightTypeUI();
+        recalc();
+        renderLog();
+        renderRefTable();
+      }
+
+      function updateFlightTypeUI() {
+        const ac = getAc();
+        document.querySelectorAll('[data-flight]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.flight === state.flightType);
+        });
+
+        const isRunup = state.flightType === 'runup';
+        const isUtp = state.flightType === 'utp';
+
+        $('airTimeRow').style.opacity = isRunup ? '0.4' : '1';
+        $('inAirH').disabled = isRunup;
+        $('inAirM').disabled = isRunup;
+        if (isRunup) {
+          $('inAirH').value = 0;
+          $('inAirM').value = 0;
+        }
+
+        const modeText = isUtp
+          ? `УТП (${ac.utpLabel})`
+          : (isRunup ? 'Газовка' : 'Переліт');
+
+        $('calcModeBadge').textContent = modeText;
+        $('normBadge').textContent = `${ac.name} · ${modeText}`;
+        $('lblAirRate').textContent = isUtp
+          ? `${ac.airRate} кг/год (${ac.utpLabel})`
+          : `${ac.airRate} кг/год`;
+      }
+
+      // Main Calculator Engine
+      function recalc() {
+        const ac = getAc();
+        const startFuel = Math.max(0, num('inStartFuel', 0));
+        const drain = Math.max(0, num('inDrain', 0));
+        const netStart = startFuel - drain;
+
+        const apuH = Math.max(0, num('inApuH', 0));
+        const apuM = Math.max(0, num('inApuM', 0));
+        const gndH = Math.max(0, num('inGndH', 0));
+        const gndM = Math.max(0, num('inGndM', 0));
+        const airH = state.flightType === 'runup' ? 0 : Math.max(0, num('inAirH', 0));
+        const airM = state.flightType === 'runup' ? 0 : Math.max(0, num('inAirM', 0));
+
+        const apuTotalMin = apuH * 60 + apuM;
+        const gndTotalMin = gndH * 60 + gndM;
+        const airTotalMin = airH * 60 + airM;
+
+        const apuHours = apuTotalMin / 60;
+        const gndHours = gndTotalMin / 60;
+        const airHours = airTotalMin / 60;
+
+        const utpMult = state.flightType === 'utp' ? (1 + ac.utpPct) : 1;
+        const airFuel = airHours * ac.airRate * utpMult;
+
+        let apuFuel = 0;
+        let gndFuel = 0;
+        let effGndMin = gndTotalMin;
+
+        if (ac.apuSharedWithGround) {
+          // Ан-26: 500 кг/год на землю для 1–3 двигунів (2 АІ-24 + РУ19), береться більше з часів
+          effGndMin = Math.max(gndTotalMin, apuTotalMin);
+          gndFuel = (effGndMin / 60) * ac.gndRate;
+          apuFuel = 0;
+        } else {
+          // Ан-72: ТА-8В (160 кг/год) + Земля (700 кг/год) окремо
+          apuFuel = apuHours * ac.apuRate;
+          gndFuel = gndHours * ac.gndRate;
+        }
+
+        const normExact = airFuel + gndFuel + apuFuel;
+        const normBurn = roundHalfDown(normExact);
+        const normRem = Math.round(netStart - normBurn);
+
+        const circles = Math.max(0, num('inCircles', 0));
+        const landings = Math.max(0, num('inLandings', 0));
+        const corrPer = num('inCorrPer', 0);
+        const circleCorr = ((circles + landings) / 2) * corrPer;
+        const autoRoundedRem = state.flightType === 'runup'
+          ? normRem
+          : Math.round((normRem + circleCorr) / 100) * 100;
+
+        const targetFuel = Math.max(0, num('inTargetFuel', 0));
+        let factRem;
+        let factBurn;
+        let refuelKg;
+
+        if (state.factMode === 'round') {
+          factRem = autoRoundedRem;
+          factBurn = Math.round(netStart - factRem);
+          refuelKg = Math.max(0, Math.round(targetFuel - factRem));
+          $('inFactRem').value = factRem;
+          $('inFactBurn').value = factBurn;
+          $('inRefuelKg').value = refuelKg;
+        } else if (state.factMode === 'norm') {
+          factRem = normRem;
+          factBurn = normBurn;
+          refuelKg = Math.max(0, Math.round(targetFuel - factRem));
+          $('inFactRem').value = factRem;
+          $('inFactBurn').value = factBurn;
+          $('inRefuelKg').value = refuelKg;
+        } else if (state.factMode === 'manualRefuel') {
+          refuelKg = Math.max(0, Math.round(num('inRefuelKg', 0)));
+          factRem = Math.round(targetFuel - refuelKg);
+          factBurn = Math.round(netStart - factRem);
+          $('inFactRem').value = factRem;
+          $('inFactBurn').value = factBurn;
+        } else if (state.factMode === 'manualBurn') {
+          factBurn = Math.round(num('inFactBurn', normBurn));
+          factRem = Math.round(netStart - factBurn);
+          refuelKg = Math.max(0, Math.round(targetFuel - factRem));
+          $('inFactRem').value = factRem;
+          $('inRefuelKg').value = refuelKg;
+        } else {
+          factRem = Math.round(num('inFactRem', normRem));
+          factBurn = Math.round(netStart - factRem);
+          refuelKg = Math.max(0, Math.round(targetFuel - factRem));
+          $('inFactBurn').value = factBurn;
+          $('inRefuelKg').value = refuelKg;
+        }
+        const econ = Math.round(factRem - normRem);
+        const density = Math.max(0.5, num('inDensity', 0.802));
+        const refuelL = density > 0 ? roundHalfDown(refuelKg / density) : 0;
+
+        // Weight & CG (saved per aircraft; taxiCorr defaults to 0 for exact sum)
+        const emptyW = num('inEmptyW', 0);
+        const crewW = num('inCrewW', 0);
+        const cargoW = num('inCargoW', 0);
+        const baseCg = num('inBaseCg', 23.0);
+        const baseMass = num('inBaseMass', 22.73);
+        const taxiCorr = num('inTaxiCorr', 0);
+
+        state.weights[state.ac] = { emptyW, crewW, cargoW, baseCg, baseMass, taxiCorr };
+
+        const gTakeoff = (emptyW + netStart + crewW + cargoW - taxiCorr) / 1000;
+        const cgTakeoff = baseCg - Math.round((baseMass - gTakeoff) / 0.4) / 10;
+
+        const gLanding = (emptyW + factRem + crewW + cargoW + taxiCorr) / 1000;
+        const cgLanding = baseCg - Math.round((baseMass - gLanding) / 0.4) / 10;
+
+        // Update UI — Step 2 & Step 3
+        $('netStartPill').textContent = `Чистий: ${Math.round(netStart)} кг`;
+        $('outNormRemBig').textContent = `${normRem} кг`;
+        $('outNormRoundHint').textContent = `Округл. до 100: ${autoRoundedRem} кг`;
+        $('outNormBurn').textContent = `${normBurn} кг`;
+        $('outNormFormula').textContent = `${Math.round(netStart)} − ${normBurn} = ${normRem} кг (точн. ${normExact.toFixed(2)})`;
+
+        if (ac.apuSharedWithGround) {
+          $('normBreakdown').innerHTML = `
+            <span>Земля (max АІ-24/РУ19: ${fmtHM(effGndMin)}): ${gndFuel.toFixed(1)} кг</span>
+            <span>Повітря: ${airFuel.toFixed(1)} кг</span>
+          `;
+        } else {
+          $('normBreakdown').innerHTML = `
+            <span>${ac.apuName}: ${apuFuel.toFixed(1)} кг</span>
+            <span>Земля: ${gndFuel.toFixed(1)} кг</span>
+            <span>Повітря: ${airFuel.toFixed(1)} кг</span>
+          `;
+        }
+
+        $('btnFactAutoRound').textContent = `Авто ≈ до 100 (${autoRoundedRem})`;
+        $('btnFactExactNorm').textContent = `Точно по нормі (${normRem})`;
+        $('btnFactAutoRound').classList.toggle('active', state.factMode === 'round');
+        $('btnFactExactNorm').classList.toggle('active', state.factMode === 'norm');
+
+        $('outRefuelKg').textContent = `${refuelKg} кг`;
+        $('outRefuelL').textContent = `${refuelL} л (ρ ${density.toFixed(3)})`;
+        $('outFactBurnSub').textContent = `Факт. витрата: ${factBurn} кг`;
+
+        const kpiEconBox = $('kpiEconBox');
+        const econBadge = $('econBadge');
+        kpiEconBox.classList.remove('good', 'warn');
+        econBadge.classList.remove('green', 'red');
+
+        if (econ >= 0) {
+          $('outEconLabel').textContent = 'Економія';
+          $('outEconVal').textContent = `+${econ} кг`;
+          kpiEconBox.classList.add('good');
+          econBadge.classList.add('green');
+          econBadge.textContent = `Економія +${econ} кг`;
+        } else {
+          $('outEconLabel').textContent = 'Перевитрата';
+          $('outEconVal').textContent = `${econ} кг`;
+          kpiEconBox.classList.add('warn');
+          econBadge.classList.add('red');
+          econBadge.textContent = `Перевитрата ${Math.abs(econ)} кг`;
+        }
+
+        $('outTakeoff').textContent = `${gTakeoff.toFixed(2)} т`;
+        $('outTakeoffCg').textContent = `Хт = ${cgTakeoff.toFixed(1)} % САХ`;
+        $('outLanding').textContent = `${gLanding.toFixed(2)} т`;
+        $('outLandingCg').textContent = `Хт = ${cgLanding.toFixed(1)} % САХ`;
+
+        lastCalc = {
+          date: $('inDate').value || todayISO(),
+          tail: $('inTail').value.trim() || ac.defaultTail,
+          shift: $('inShift').value,
+          flightType: state.flightType,
+          startFuel: Math.round(startFuel),
+          drain: Math.round(drain),
+          apuMin: Math.round(apuTotalMin),
+          gndMin: Math.round(gndTotalMin),
+          airMin: Math.round(airTotalMin),
+          normBurn,
+          factBurn,
+          factRem: Math.round(factRem),
+          econ,
+          refuelKg,
+          refuelSrc: $('inRefuelSource').value.trim(),
+          targetFuel: Math.round(targetFuel)
+        };
+      }
+
+      // Compute running balances for log rows
+      function computeLogRows() {
+        const logData = getLogData();
+        let running = Number(logData.initFuel) || 0;
+        const computed = [];
+
+        let totGnd = 0, totAir = 0, totApu = 0, totUtpAir = 0;
+        let totNorm = 0, totFact = 0, totOver = 0, totEcon = 0, totDrain = 0, totRefuel = 0;
+
+        logData.rows.forEach((row, idx) => {
+          const start = running;
+          const isRefuelOnly = row.kind === 'refuel';
+          const fact = isRefuelOnly ? 0 : (Number(row.factBurn) || 0);
+          const norm = isRefuelOnly ? 0 : (Number(row.normBurn) || 0);
+          const drain = isRefuelOnly ? 0 : (Number(row.drain) || 0);
+          const refuel = Number(row.refuelKg) || 0;
+          const end = start - fact - drain + refuel;
+
+          const diff = norm - fact;
+          const econ = !isRefuelOnly && diff >= 0 ? diff : 0;
+          const over = !isRefuelOnly && diff < 0 ? Math.abs(diff) : 0;
+
+          totGnd += Number(row.gndMin) || 0;
+          totAir += Number(row.airMin) || 0;
+          totApu += Number(row.apuMin) || 0;
+          if (row.flightType === 'utp') totUtpAir += Number(row.airMin) || 0;
+          totNorm += norm;
+          totFact += fact;
+          totOver += over;
+          totEcon += econ;
+          totDrain += drain;
+          totRefuel += refuel;
+
+          computed.push({
+            ...row,
+            index: idx + 1,
+            start,
+            end,
+            econ,
+            over
+          });
+          running = end;
+        });
+
+        const initFuel = Number(logData.initFuel) || 0;
+        const checkEnd = initFuel + totRefuel - totFact - totDrain;
+        const balanceDiff = checkEnd - running;
+
+        return {
+          rows: computed,
+          totals: {
+            initFuel,
+            endFuel: running,
+            totGnd,
+            totAir,
+            totApu,
+            totUtpAir,
+            totNorm,
+            totFact,
+            totOver,
+            totEcon,
+            totDrain,
+            totRefuel,
+            balanceDiff
+          }
+        };
+      }
+
+      function renderLog() {
+        const { rows, totals } = computeLogRows();
+        const ac = getAc();
+
+        $('sumBurn').textContent = `${totals.totNorm} / ${totals.totFact}`;
+        $('sumEcon').textContent = totals.totOver > 0
+          ? `Екон: +${totals.totEcon} · Перев: -${totals.totOver} кг`
+          : `Економія: +${totals.totEcon} кг`;
+        $('sumEndFuel').textContent = `${totals.endFuel} кг`;
+        $('sumRefuelDrain').textContent = `Запр: ${totals.totRefuel} · Злито: ${totals.totDrain}`;
+        $('sumAirTime').textContent = fmtHM(totals.totAir);
+        $('sumGndApu').textContent = `Земля: ${fmtHM(totals.totGnd)} · ${ac.apuName}: ${fmtHM(totals.totApu)}`;
+        $('sumUtpTime').textContent = fmtHM(totals.totUtpAir);
+        $('sumCount').textContent = `Записів: ${rows.length}`;
+
+        const banner = $('balanceBanner');
+        if (Math.abs(totals.balanceDiff) < 0.5) {
+          banner.className = 'balance-banner ok';
+          $('balanceVal').textContent = 'Зійшлось (0 кг)';
+        } else {
+          banner.className = 'balance-banner err';
+          $('balanceVal').textContent = `Розбіжність ${totals.balanceDiff} кг`;
+        }
+
+        const isCards = state.logView === 'cards';
+        $('btnViewCards').classList.toggle('active', isCards);
+        $('btnViewTable').classList.toggle('active', !isCards);
+        $('logCardsWrap').style.display = isCards ? 'block' : 'none';
+        $('logTableWrap').style.display = isCards ? 'none' : 'block';
+
+        const cardsWrap = $('logCardsWrap');
+        if (rows.length === 0) {
+          cardsWrap.innerHTML = `<div class="card empty-state">Поки що немає записів для <strong>${ac.name}</strong>.<br>Розрахуйте виліт у вкладці «Калькулятор» і натисніть <strong>+ У відомість</strong>.</div>`;
+        } else {
+          cardsWrap.innerHTML = rows.map(r => {
+            const badge = r.kind === 'refuel'
+              ? `<span class="pill green">Заправка</span>`
+              : (r.flightType === 'utp'
+                ? `<span class="pill amber">УТП</span>`
+                : (r.flightType === 'runup' ? `<span class="pill">Газовка</span>` : `<span class="pill">Переліт</span>`));
+
+            return `
+              <div class="log-item">
+                <div class="log-top">
+                  <div class="log-meta">
+                    <span>#${r.index}</span>
+                    <span>${fmtDateUA(r.date)}</span>
+                    <span>Борт ${r.tail}</span>
+                    ${badge}
+                  </div>
+                  <button type="button" class="btn btn-sm btn-danger" data-del-id="${r.id}">✕</button>
+                </div>
+                <div class="log-grid">
+                  <div class="log-cell"><span>Поч → Кінц</span><span>${r.start} → ${r.end}</span></div>
+                  <div class="log-cell"><span>Повітря / Земля</span><span>${fmtHM(r.airMin)} / ${fmtHM(r.gndMin)}</span></div>
+                  <div class="log-cell"><span>${ac.apuName}</span><span>${fmtHM(r.apuMin)}</span></div>
+                  <div class="log-cell"><span>Норма / Факт</span><span>${r.normBurn || 0} / ${r.factBurn || 0}</span></div>
+                  <div class="log-cell"><span>Екон / Перев</span><span>${r.over > 0 ? '-' + r.over : '+' + r.econ} кг</span></div>
+                  <div class="log-cell"><span>Запр / Злито</span><span>${r.refuelKg || 0} / ${r.drain || 0}</span></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const tbody = $('chystovykBody');
+        const tfoot = $('chystovykFoot');
+        const dashHM = (m) => (m && m > 0) ? fmtHM(m) : '-';
+        const dashNum = (n) => (n && n > 0) ? n : '-';
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="17" style="text-align:center; padding:18px; color:var(--text-muted);">Немає записів</td></tr>`;
+          tfoot.innerHTML = '';
+        } else {
+          tbody.innerHTML = rows.map(r => `
+            <tr>
+              <td>${r.index}</td>
+              <td>${fmtDateUA(r.date)}</td>
+              <td>${r.tail}</td>
+              <td>${r.start}</td>
+              <td>${dashHM(r.gndMin)}</td>
+              <td>${dashHM(r.airMin)}</td>
+              <td>${dashHM(r.apuMin)}</td>
+              <td>${r.flightType === 'utp' ? dashHM(r.airMin) : '-'}</td>
+              <td>${dashNum(r.normBurn)}</td>
+              <td>${dashNum(r.factBurn)}</td>
+              <td>${dashNum(r.over)}</td>
+              <td>${dashNum(r.econ)}</td>
+              <td>${dashNum(r.drain)}</td>
+              <td>${dashNum(r.drain)}</td>
+              <td>${r.refuelKg && r.refuelSrc ? r.refuelSrc : '-'}</td>
+              <td>${dashNum(r.refuelKg)}</td>
+              <td><strong>${r.end}</strong></td>
+            </tr>
+          `).join('');
+
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="2">Разом</td>
+              <td>${getLogData().tail || ac.defaultTail}</td>
+              <td>${totals.initFuel}</td>
+              <td>${dashHM(totals.totGnd)}</td>
+              <td>${dashHM(totals.totAir)}</td>
+              <td>${dashHM(totals.totApu)}</td>
+              <td>${dashHM(totals.totUtpAir)}</td>
+              <td>${dashNum(totals.totNorm)}</td>
+              <td>${dashNum(totals.totFact)}</td>
+              <td>${dashNum(totals.totOver)}</td>
+              <td>${dashNum(totals.totEcon)}</td>
+              <td>${dashNum(totals.totDrain)}</td>
+              <td>${dashNum(totals.totDrain)}</td>
+              <td>-</td>
+              <td>${dashNum(totals.totRefuel)}</td>
+              <td>${totals.endFuel}</td>
+            </tr>
+          `;
+        }
+      }
+
+      // Reference Table
+      function renderRefTable() {
+        const ac = getAc();
+        const isUtp = state.refMode === 'utp';
+        const mult = isUtp ? (1 + ac.utpPct) : 1;
+
+        $('btnRefNorm').classList.toggle('active', !isUtp);
+        $('btnRefUtp').classList.toggle('active', isUtp);
+        $('refAirH').textContent = isUtp ? `Повітря (${ac.utpLabel}), кг` : 'Повітря, кг';
+        $('refAirM').textContent = isUtp ? `Повітря (${ac.utpLabel}), кг` : 'Повітря, кг';
+
+        let hHtml = '';
+        for (let h = 1; h <= 10; h++) {
+          const air = roundHalfDown(h * ac.airRate * mult);
+          const gnd = roundHalfDown(h * ac.gndRate);
+          if (ac.apuSharedWithGround) {
+            hHtml += `<tr><td>${h} год</td><td>${air}</td><td>${gnd}</td></tr>`;
+          } else {
+            const apu = roundHalfDown(h * ac.apuRate);
+            hHtml += `<tr><td>${h} год</td><td>${air}</td><td>${gnd}</td><td>${apu}</td></tr>`;
+          }
+        }
+        $('refHoursBody').innerHTML = hHtml;
+
+        const searchVal = parseInt($('inRefSearch').value, 10);
+        let mHtml = '';
+        for (let m = 1; m <= 60; m++) {
+          if (Number.isFinite(searchVal) && searchVal >= 1 && searchVal <= 60 && m !== searchVal) {
+            continue;
+          }
+          const air = (m / 60 * ac.airRate * mult).toFixed(1).replace(/\.0$/, '');
+          const gnd = (m / 60 * ac.gndRate).toFixed(1).replace(/\.0$/, '');
+          const cls = (m % 10 === 0 || m === searchVal) ? ' class="hl-row"' : '';
+          if (ac.apuSharedWithGround) {
+            mHtml += `<tr${cls}><td>${m} хв</td><td>${air}</td><td>${gnd}</td></tr>`;
+          } else {
+            const apu = (m / 60 * ac.apuRate).toFixed(1).replace(/\.0$/, '');
+            mHtml += `<tr${cls}><td>${m} хв</td><td>${air}</td><td>${gnd}</td><td>${apu}</td></tr>`;
+          }
+        }
+        $('refMinsBody').innerHTML = mHtml;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('Скопійовано у буфер обміну'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Скопійовано у буфер обміну');
+        } catch (e) {
+          showToast('Не вдалося скопіювати');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function buildReportText() {
+        const ac = getAc();
+        const logData = getLogData();
+        const { rows, totals } = computeLogRows();
+        const lines = [
+          `ВІДОМІСТЬ ПММ — ${ac.name} №${logData.tail || ac.defaultTail}`,
+          `Початковий залишок: ${totals.initFuel} кг`,
+          `Записів: ${rows.length}`,
+          '--------------------------------'
+        ];
+        rows.forEach(r => {
+          if (r.kind === 'refuel') {
+            lines.push(`#${r.index} ${fmtDateUA(r.date)} | Заправка +${r.refuelKg} кг (${r.refuelSrc || 'ТЗ'}) | Зал: ${r.end} кг`);
+          } else {
+            const typeLbl = r.flightType === 'utp' ? 'УТП' : (r.flightType === 'runup' ? 'Газовка' : 'Переліт');
+            lines.push(`#${r.index} ${fmtDateUA(r.date)} | ${typeLbl} | Пов ${fmtHM(r.airMin)}, Зем ${fmtHM(r.gndMin)}, ${ac.apuName} ${fmtHM(r.apuMin)} | Норма ${r.normBurn}, Факт ${r.factBurn}, Злито ${r.drain}, Запр ${r.refuelKg} | Зал: ${r.end} кг`);
+          }
+        });
+        lines.push('--------------------------------');
+        lines.push(`ВСЬОГО: Повітря ${fmtHM(totals.totAir)} (УТП ${fmtHM(totals.totUtpAir)}), Земля ${fmtHM(totals.totGnd)}, ${ac.apuName} ${fmtHM(totals.totApu)}`);
+        lines.push(`Норма: ${totals.totNorm} кг | Факт: ${totals.totFact} кг | Економія: ${totals.totEcon} кг | Перевитрата: ${totals.totOver} кг`);
+        lines.push(`Злито: ${totals.totDrain} кг | Заправлено: ${totals.totRefuel} кг | Кінцевий залишок: ${totals.endFuel} кг`);
+        return lines.join('\n');
+      }
+
+      function exportCsv() {
+        const ac = getAc();
+        const { rows, totals } = computeLogRows();
+        const header = ['№', 'Дата', 'Борт', 'Тип', 'Поч.зал', 'Земля', 'Повітря', ac.apuName, 'Наліт Н<4', 'Норма', 'Факт', 'Перевитрата', 'Економія', 'Злито', 'Здано на склад', 'Від кого', 'Заправлено', 'Кінц.зал'];
+        const csvRows = [header.join(';')];
+        rows.forEach(r => {
+          const typeLbl = r.kind === 'refuel' ? 'Заправка' : (r.flightType === 'utp' ? 'УТП' : (r.flightType === 'runup' ? 'Газовка' : 'Переліт'));
+          csvRows.push([
+            r.index, fmtDateUA(r.date), r.tail, typeLbl, r.start,
+            fmtHM(r.gndMin), fmtHM(r.airMin), fmtHM(r.apuMin),
+            r.flightType === 'utp' ? fmtHM(r.airMin) : '',
+            r.normBurn || 0, r.factBurn || 0, r.over || 0, r.econ || 0,
+            r.drain || 0, r.drain || 0, r.refuelSrc || '', r.refuelKg || 0, r.end
+          ].join(';'));
+        });
+        csvRows.push([
+          'ВСЬОГО', '', '', '', totals.initFuel,
+          fmtHM(totals.totGnd), fmtHM(totals.totAir), fmtHM(totals.totApu), fmtHM(totals.totUtpAir),
+          totals.totNorm, totals.totFact, totals.totOver, totals.totEcon,
+          totals.totDrain, totals.totDrain, '', totals.totRefuel, totals.endFuel
+        ].join(';'));
+
+        const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `PMM_${ac.code}_${todayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('CSV збережено');
+      }
+
+      function initEvents() {
+        $('btnAc72').addEventListener('click', () => {
+          state.ac = 'an72';
+          saveState();
+          applyAircraftUI();
+        });
+        $('btnAc26').addEventListener('click', () => {
+          state.ac = 'an26';
+          saveState();
+          applyAircraftUI();
+        });
+
+        $('btnTheme').addEventListener('click', () => {
+          state.theme = state.theme === 'night' ? 'day' : 'night';
+          saveState();
+          applyTheme();
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === `tab-${target}`));
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          });
+        });
+
+        document.querySelectorAll('[data-flight]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.flightType = btn.dataset.flight;
+            updateFlightTypeUI();
+            recalc();
+          });
+        });
+
+        $('btnFactAutoRound').addEventListener('click', () => {
+          state.factMode = 'round';
+          recalc();
+        });
+        $('btnFactExactNorm').addEventListener('click', () => {
+          state.factMode = 'norm';
+          recalc();
+        });
+        $('inFactRem').addEventListener('input', () => {
+          state.factMode = 'manualRem';
+          recalc();
+        });
+        $('inFactBurn').addEventListener('input', () => {
+          state.factMode = 'manualBurn';
+          recalc();
+        });
+        $('inRefuelKg').addEventListener('input', () => {
+          state.factMode = 'manualRefuel';
+          recalc();
+        });
+
+        $('btnToggleCg').addEventListener('click', () => {
+          const body = $('cgBody');
+          const open = body.classList.toggle('open');
+          $('btnToggleCg').setAttribute('aria-expanded', String(open));
+          $('cgChevron').textContent = open ? '▲' : '▼';
+        });
+
+        const calcInputs = [
+          'inTail', 'inDate', 'inShift', 'inStartFuel', 'inDrain',
+          'inApuH', 'inApuM', 'inGndH', 'inGndM', 'inAirH', 'inAirM',
+          'inCircles', 'inLandings', 'inCorrPer',
+          'inTargetFuel', 'inDensity', 'inRefuelSource',
+          'inEmptyW', 'inCrewW', 'inCargoW', 'inBaseCg', 'inBaseMass', 'inTaxiCorr'
+        ];
+        const weightIds = new Set(['inEmptyW', 'inCrewW', 'inCargoW', 'inBaseCg', 'inBaseMass', 'inTaxiCorr']);
+        calcInputs.forEach(id => {
+          const el = $(id);
+          if (el) {
+            el.addEventListener('input', () => {
+              recalc();
+              if (weightIds.has(id)) saveState();
+            });
+          }
+        });
+
+        $('btnAddToLog').addEventListener('click', () => {
+          recalc();
+          if (!lastCalc) return;
+          const logData = getLogData();
+          if (logData.rows.length === 0) {
+            logData.initFuel = lastCalc.startFuel;
+            $('logInitFuel').value = logData.initFuel;
+          }
+          logData.tail = lastCalc.tail;
+          $('logTail').value = lastCalc.tail;
+
+          logData.rows.push({
+            id: Date.now() + Math.random(),
+            kind: 'flight',
+            date: lastCalc.date,
+            tail: lastCalc.tail,
+            flightType: lastCalc.flightType,
+            apuMin: lastCalc.apuMin,
+            gndMin: lastCalc.gndMin,
+            airMin: lastCalc.airMin,
+            normBurn: lastCalc.normBurn,
+            factBurn: lastCalc.factBurn,
+            drain: lastCalc.drain,
+            refuelKg: lastCalc.refuelKg,
+            refuelSrc: lastCalc.refuelKg > 0 ? lastCalc.refuelSrc : ''
+          });
+          saveState();
+          renderLog();
+          showToast('Виліт додано у відомість');
+        });
+
+        $('btnNextFlight').addEventListener('click', () => {
+          recalc();
+          if (!lastCalc) return;
+          const nextStart = lastCalc.refuelKg > 0 ? lastCalc.targetFuel : lastCalc.factRem;
+          $('inStartFuel').value = nextStart;
+          $('inDrain').value = 0;
+          $('inApuH').value = 0;
+          $('inApuM').value = 0;
+          $('inGndH').value = 0;
+          $('inGndM').value = 15;
+          $('inAirH').value = 0;
+          $('inAirM').value = 0;
+          state.factMode = 'round';
+          recalc();
+          showToast(`Перенесено залишок: ${nextStart} кг`);
+        });
+
+        $('btnViewCards').addEventListener('click', () => {
+          state.logView = 'cards';
+          renderLog();
+        });
+        $('btnViewTable').addEventListener('click', () => {
+          state.logView = 'table';
+          renderLog();
+        });
+
+        $('logInitFuel').addEventListener('input', () => {
+          getLogData().initFuel = num('logInitFuel', 0);
+          saveState();
+          renderLog();
+        });
+        $('logTail').addEventListener('input', () => {
+          getLogData().tail = $('logTail').value.trim();
+          saveState();
+          renderLog();
+        });
+
+        $('logCardsWrap').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-del-id]');
+          if (!btn) return;
+          const id = parseFloat(btn.dataset.delId);
+          const logData = getLogData();
+          logData.rows = logData.rows.filter(r => r.id !== id);
+          saveState();
+          renderLog();
+          showToast('Запис видалено');
+        });
+
+        $('btnAddRefuelOnly').addEventListener('click', () => {
+          $('mRefDate').value = todayISO();
+          $('modalRefuel').classList.add('open');
+        });
+        $('btnCancelRefuel').addEventListener('click', () => {
+          $('modalRefuel').classList.remove('open');
+        });
+        $('btnSaveRefuel').addEventListener('click', () => {
+          const kg = Math.max(0, num('mRefKg', 0));
+          if (kg <= 0) {
+            showToast('Введіть кількість палива > 0');
+            return;
+          }
+          const logData = getLogData();
+          logData.rows.push({
+            id: Date.now() + Math.random(),
+            kind: 'refuel',
+            date: $('mRefDate').value || todayISO(),
+            tail: logData.tail || getAc().defaultTail,
+            flightType: 'refuel',
+            apuMin: 0,
+            gndMin: 0,
+            airMin: 0,
+            normBurn: 0,
+            factBurn: 0,
+            drain: 0,
+            refuelKg: Math.round(kg),
+            refuelSrc: $('mRefSrc').value.trim()
+          });
+          saveState();
+          renderLog();
+          $('modalRefuel').classList.remove('open');
+          showToast(`Заправку +${Math.round(kg)} кг додано`);
+        });
+
+        $('btnClearLog').addEventListener('click', () => {
+          if (getLogData().rows.length === 0) {
+            showToast('Відомість вже порожня');
+            return;
+          }
+          $('modalClear').classList.add('open');
+        });
+        $('btnCancelClear').addEventListener('click', () => {
+          $('modalClear').classList.remove('open');
+        });
+        $('btnConfirmClear').addEventListener('click', () => {
+          getLogData().rows = [];
+          saveState();
+          renderLog();
+          $('modalClear').classList.remove('open');
+          showToast('Відомість очищено');
+        });
+
+        $('btnCopyReport').addEventListener('click', () => copyText(buildReportText()));
+        $('btnExportCsv').addEventListener('click', exportCsv);
+
+        $('btnRefNorm').addEventListener('click', () => {
+          state.refMode = 'norm';
+          renderRefTable();
+        });
+        $('btnRefUtp').addEventListener('click', () => {
+          state.refMode = 'utp';
+          renderRefTable();
+        });
+        $('inRefSearch').addEventListener('input', renderRefTable);
+      }
+
+      loadState();
+      $('inDate').value = todayISO();
+      applyTheme();
+      initEvents();
+      applyAircraftUI();
+    })();
+  </script>
+</body>
+</html>
