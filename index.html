@@ -970,7 +970,7 @@
           <span class="pill green" id="econBadge">Економія +20 кг</span>
         </div>
 
-        <div class="grid-2" style="margin-bottom: 6px;">
+        <div class="grid-2" style="margin-bottom: 8px;">
           <div class="field">
             <label for="inFactBurn">Фактично витрачено</label>
             <div class="input-wrap has-unit">
@@ -986,12 +986,15 @@
             </div>
           </div>
         </div>
-        <div class="chip-row" style="margin-bottom: 10px;">
-          <button type="button" class="chip-btn active" id="btnFactAutoRound">Авто ≈ до 100 (7000)</button>
-          <button type="button" class="chip-btn" id="btnFactExactNorm">Точно по нормі (6980)</button>
-        </div>
 
-        <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="grid-2" style="margin-bottom: 6px;">
+          <div class="field">
+            <label for="inEcon">Економія (+) / Перев. (−)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="inEcon" inputmode="decimal" value="20" step="1">
+              <span class="unit-tag">кг</span>
+            </div>
+          </div>
           <div class="field">
             <label for="inRefuelKg">Заправлено (кількість)</label>
             <div class="input-wrap has-unit">
@@ -999,6 +1002,14 @@
               <span class="unit-tag">кг</span>
             </div>
           </div>
+        </div>
+
+        <div class="chip-row" style="margin-bottom: 10px;">
+          <button type="button" class="chip-btn active" id="btnFactAutoRound">Авто ≈ до 100 (7000)</button>
+          <button type="button" class="chip-btn" id="btnFactExactNorm">Точно по нормі (6980)</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
           <div class="field">
             <label for="inTargetFuel">На борту після заправки</label>
             <div class="input-wrap has-unit">
@@ -1006,9 +1017,6 @@
               <span class="unit-tag">кг</span>
             </div>
           </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom: 12px;">
           <div class="field">
             <label for="inDensity">Густина пального</label>
             <div class="input-wrap has-unit">
@@ -1016,10 +1024,11 @@
               <span class="unit-tag">кг/л</span>
             </div>
           </div>
-          <div class="field">
-            <label for="inRefuelSource">Від кого заправка (№ ТЗ)</label>
-            <input type="text" id="inRefuelSource" class="std-input text-input" value="M/A019196" placeholder="№ ТЗ / склад">
-          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="inRefuelSource">Від кого заправка (№ ТЗ / склад)</label>
+          <input type="text" id="inRefuelSource" class="std-input text-input" value="M/A019196" placeholder="№ ТЗ / склад">
         </div>
 
         <div class="kpi-grid">
@@ -1352,7 +1361,7 @@
         logView: 'cards',  // cards | table
         weights: {
           an72: { emptyW: 16830, crewW: 500, cargoW: 0, baseCg: 23.0, baseMass: 22.73, taxiCorr: 0 },
-          an26: { emptyW: 15790, crewW: 570, cargoW: 0, baseCg: 23.0, baseMass: 22.73, taxiCorr: 0 }
+          an26: { emptyW: 15790, crewW: 570, cargoW: 0, baseCg: 22.71, baseMass: 15.79, taxiCorr: 0 }
         },
         logs: {
           an72: {
@@ -1391,7 +1400,13 @@
               if (parsed.logs.an26) state.logs.an26 = parsed.logs.an26;
               if (parsed.weights) {
                 if (parsed.weights.an72) state.weights.an72 = { ...state.weights.an72, ...parsed.weights.an72 };
-                if (parsed.weights.an26) state.weights.an26 = { ...state.weights.an26, ...parsed.weights.an26 };
+                if (parsed.weights.an26) {
+                  state.weights.an26 = { ...state.weights.an26, ...parsed.weights.an26 };
+                  if (state.weights.an26.baseCg === 23 && state.weights.an26.baseMass === 22.73) {
+                    state.weights.an26.baseCg = 22.71;
+                    state.weights.an26.baseMass = 15.79;
+                  }
+                }
               }
             }
           }
@@ -1606,41 +1621,59 @@
         let factRem;
         let factBurn;
         let refuelKg;
+        let econ;
 
         if (state.factMode === 'round') {
           factRem = autoRoundedRem;
           factBurn = Math.round(netStart - factRem);
+          econ = Math.round(factRem - normRem);
           refuelKg = Math.max(0, Math.round(targetFuel - factRem));
           $('inFactRem').value = factRem;
           $('inFactBurn').value = factBurn;
+          $('inEcon').value = econ;
           $('inRefuelKg').value = refuelKg;
         } else if (state.factMode === 'norm') {
           factRem = normRem;
           factBurn = normBurn;
+          econ = 0;
           refuelKg = Math.max(0, Math.round(targetFuel - factRem));
           $('inFactRem').value = factRem;
           $('inFactBurn').value = factBurn;
+          $('inEcon').value = econ;
+          $('inRefuelKg').value = refuelKg;
+        } else if (state.factMode === 'manualEcon') {
+          econ = Math.round(num('inEcon', 0));
+          factBurn = Math.round(normBurn - econ);
+          factRem = Math.round(netStart - factBurn);
+          refuelKg = Math.max(0, Math.round(targetFuel - factRem));
+          $('inFactBurn').value = factBurn;
+          $('inFactRem').value = factRem;
           $('inRefuelKg').value = refuelKg;
         } else if (state.factMode === 'manualRefuel') {
           refuelKg = Math.max(0, Math.round(num('inRefuelKg', 0)));
           factRem = Math.round(targetFuel - refuelKg);
           factBurn = Math.round(netStart - factRem);
+          econ = Math.round(factRem - normRem);
           $('inFactRem').value = factRem;
           $('inFactBurn').value = factBurn;
+          $('inEcon').value = econ;
         } else if (state.factMode === 'manualBurn') {
           factBurn = Math.round(num('inFactBurn', normBurn));
           factRem = Math.round(netStart - factBurn);
+          econ = Math.round(factRem - normRem);
           refuelKg = Math.max(0, Math.round(targetFuel - factRem));
           $('inFactRem').value = factRem;
+          $('inEcon').value = econ;
           $('inRefuelKg').value = refuelKg;
         } else {
           factRem = Math.round(num('inFactRem', normRem));
           factBurn = Math.round(netStart - factRem);
+          econ = Math.round(factRem - normRem);
           refuelKg = Math.max(0, Math.round(targetFuel - factRem));
           $('inFactBurn').value = factBurn;
+          $('inEcon').value = econ;
           $('inRefuelKg').value = refuelKg;
         }
-        const econ = Math.round(factRem - normRem);
         const density = Math.max(0.5, num('inDensity', 0.802));
         const refuelL = density > 0 ? roundHalfDown(refuelKg / density) : 0;
 
@@ -1655,10 +1688,10 @@
         state.weights[state.ac] = { emptyW, crewW, cargoW, baseCg, baseMass, taxiCorr };
 
         const gTakeoff = (emptyW + netStart + crewW + cargoW - taxiCorr) / 1000;
-        const cgTakeoff = baseCg - Math.round((baseMass - gTakeoff) / 0.4) / 10;
+        const cgTakeoff = baseCg + Math.round((gTakeoff - baseMass) / 0.4) / 10;
 
         const gLanding = (emptyW + factRem + crewW + cargoW + taxiCorr) / 1000;
-        const cgLanding = baseCg - Math.round((baseMass - gLanding) / 0.4) / 10;
+        const cgLanding = baseCg + Math.round((gLanding - baseMass) / 0.4) / 10;
 
         // Update UI — Step 2 & Step 3
         $('netStartPill').textContent = `Чистий: ${Math.round(netStart)} кг`;
@@ -2102,6 +2135,10 @@
         });
         $('inRefuelKg').addEventListener('input', () => {
           state.factMode = 'manualRefuel';
+          recalc();
+        });
+        $('inEcon').addEventListener('input', () => {
+          state.factMode = 'manualEcon';
           recalc();
         });
 
