@@ -19,8 +19,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Generate Android WebView project
         run: |
@@ -29,6 +34,7 @@ jobs:
           mkdir -p android_app/app/src/main/res/values
 
           cp index.html android_app/app/src/main/assets/index.html
+          echo "sdk.dir=$ANDROID_HOME" > android_app/local.properties
 
           cat << 'EOF' > android_app/settings.gradle
           pluginManagement {
@@ -226,7 +232,7 @@ jobs:
           EOF
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
 
