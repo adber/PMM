@@ -1764,6 +1764,21 @@
           refuelSrc: $('inRefuelSource').value.trim(),
           targetFuel: Math.round(targetFuel)
         };
+
+        const curLog = getLogData();
+        const prevRow = curLog.rows[curLog.rows.length - 1];
+        const dup = prevRow && prevRow.kind === 'flight' &&
+          prevRow.date === lastCalc.date &&
+          prevRow.tail === lastCalc.tail &&
+          prevRow.flightType === lastCalc.flightType &&
+          prevRow.apuMin === lastCalc.apuMin &&
+          prevRow.gndMin === lastCalc.gndMin &&
+          prevRow.airMin === lastCalc.airMin &&
+          prevRow.normBurn === lastCalc.normBurn &&
+          prevRow.factBurn === lastCalc.factBurn &&
+          prevRow.drain === lastCalc.drain &&
+          prevRow.refuelKg === lastCalc.refuelKg;
+        $('btnAddToLog').textContent = dup ? '✓ У відомості' : '+ У відомість';
       }
 
       // Compute running balances for log rows
@@ -1997,6 +2012,15 @@
       }
 
       function copyText(text) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === 'function') {
+          try {
+            window.AndroidBridge.copyToClipboard(text);
+            showToast('Скопійовано у буфер обміну');
+            return;
+          } catch (e) {
+            // fallback below
+          }
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(
             () => showToast('Скопійовано у буфер обміну'),
@@ -2070,16 +2094,30 @@
           totals.totDrain, totals.totDrain, '', totals.totRefuel, totals.endFuel
         ].join(';'));
 
-        const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const fileName = `PMM_${ac.code}_${todayISO()}.csv`;
+        const csvContent = '\uFEFF' + csvRows.join('\n');
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveCsv === 'function') {
+          try {
+            const ok = window.AndroidBridge.saveCsv(fileName, csvContent);
+            showToast(ok ? `Збережено в Downloads: ${fileName}` : 'Помилка збереження CSV');
+            return;
+          } catch (e) {
+            showToast('Помилка збереження CSV');
+            return;
+          }
+        }
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `PMM_${ac.code}_${todayISO()}.csv`;
+        a.download = fileName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('CSV збережено');
+        showToast(`CSV збережено: ${fileName}`);
       }
 
       function initEvents() {
@@ -2167,10 +2205,31 @@
           }
         });
 
+        function isSameFlight(row, calc) {
+          if (!row || !calc || row.kind !== 'flight') return false;
+          return (
+            row.date === calc.date &&
+            row.tail === calc.tail &&
+            row.flightType === calc.flightType &&
+            row.apuMin === calc.apuMin &&
+            row.gndMin === calc.gndMin &&
+            row.airMin === calc.airMin &&
+            row.normBurn === calc.normBurn &&
+            row.factBurn === calc.factBurn &&
+            row.drain === calc.drain &&
+            row.refuelKg === calc.refuelKg
+          );
+        }
+
         $('btnAddToLog').addEventListener('click', () => {
           recalc();
           if (!lastCalc) return;
           const logData = getLogData();
+          const lastRow = logData.rows[logData.rows.length - 1];
+          if (isSameFlight(lastRow, lastCalc)) {
+            showToast('Цей виліт уже додано у відомість');
+            return;
+          }
           if (logData.rows.length === 0) {
             logData.initFuel = lastCalc.startFuel;
             $('logInitFuel').value = logData.initFuel;
@@ -2195,6 +2254,7 @@
           });
           saveState();
           renderLog();
+          $('btnAddToLog').textContent = '✓ У відомості';
           showToast('Виліт додано у відомість');
         });
 
